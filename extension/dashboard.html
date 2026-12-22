@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Tab Broom</title>
+<link rel="icon" href="icons/32.png"><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="dashboard.css">
+<nav aria-label="Sections">
+  <div class="brand"><img src="icons/48.png" alt="" width="28" height="28">Tab Broom</div>
+  <a href="#clean">Open tabs <span id="c-clean"></span></a>
+  <a href="#saved">Saved <span id="c-saved"></span></a>
+  <a href="#snoozed">Snoozed <span id="c-snoozed"></span></a>
+  <a href="#sessions">Sessions <span id="c-sessions"></span></a>
+  <a href="#stats">Activity</a>
+  <a href="#settings">Settings</a>
+</nav>
+<main id="view"></main>
+<dialog id="ask"><p id="ask-t"></p><div class="row end"><button class="btn" id="ask-n">Cancel</button><button class="btn main" id="ask-y"></button></div></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="dashboard.js"></script></html>

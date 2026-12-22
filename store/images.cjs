@@ -1,0 +1,34 @@
+// Makes the store images from the real extension, using invented sites. Usage: node store/images.cjs
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
+const ext = path.join(__dirname, '../extension'), out = __dirname, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'broom-'));
+const sites = [['recipes', 'Weeknight lentil curry', 410, 'C2571A'], ['trailmaps', 'Coastal path, day 3 route', 380, '2F7D4F'], ['devnotes', 'How to center a div, finally', 300, '3558A8'], ['bookshelf', 'Twelve novels for winter', 262, '8A3B5E'], ['devnotes', 'Understanding async queues', 200, '3558A8'], ['flightfinder', 'Lisbon to Oslo, 2 adults', 170, '1C7C94'], ['studio', 'Poster draft v3', 130, 'A8762B'], ['languagelab', 'Portuguese: lesson 14', 96, '5B4B9A'], ['homegoods', 'Oak desk, 140 cm', 90, '7A5A3C'], ['mail', 'Inbox', 20, 'B3402E'], ['tasks', 'Project board', 5, '2F7D4F'], ['homegoods', 'Oak desk, 140 cm', 30, '7A5A3C'], ['weather', 'Weekend forecast', 2, '1C7C94']];
+const color = Object.fromEntries(sites.map(s => [s[0], s[3]]));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const srv = http.createServer((q, r) => { const n = q.headers.host.split('.')[0], svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='#${color[n]}'/><text x='16' y='23' font-family='sans-serif' font-size='20' font-weight='700' fill='white' text-anchor='middle'>${(n[0] || '').toUpperCase()}</text></svg>`;
+    r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(`<title>${decodeURIComponent(q.url.slice(1))}</title><link rel="icon" href="data:image/svg+xml,${encodeURIComponent(svg)}">`); });
+  await new Promise(r => srv.listen(0, r)); const U = s => `http://${s[0]}.example:${srv.address().port}/${encodeURIComponent(s[1])}`;
+  const ctx = await chromium.launchPersistentContext(tmp, { channel: 'chromium', viewport: { width: 1280, height: 800 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--host-resolver-rules=MAP * 127.0.0.1'] });
+  const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker'), id = sw.url().split('/')[2]; await wait(1200);
+  const D = ctx.pages().find(p => p.url().includes(id));
+  for (const p of ctx.pages()) if (p !== D) await p.close();
+  for (const s of sites) await D.evaluate(url => chrome.tabs.create({ url, active: false }), U(s)); await wait(1500);
+  const age = () => D.evaluate(async l => { const { used = {} } = await chrome.storage.local.get('used'); for (const [u, a] of l) used[u] = Date.now() - a * 36e5; await chrome.storage.local.set({ used }); await chrome.storage.session.set({ startedAt: Date.now() }); }, sites.map(s => [U(s), s[2]]));
+  const send = m => D.evaluate(m => chrome.runtime.sendMessage(m), m);
+  const go = async v => { await D.bringToFront(); await D.goto(`chrome-extension://${id}/dashboard.html#${v}`); await D.reload(); await wait(700); };
+  const shot = n => D.screenshot({ path: `${out}/${n}.png` });
+  await age(); await go('clean'); await shot('screenshot-1-review');
+  const P = await ctx.newPage(); await P.addInitScript(() => { const q = chrome.tabs.query.bind(chrome.tabs); chrome.tabs.query = o => o.currentWindow ? q({ url: 'http://recipes.example/*' }) : q(o); });
+  await P.setViewportSize({ width: 360, height: 510 }); await P.goto(`chrome-extension://${id}/popup.html`); await wait(500); await P.evaluate(() => document.activeElement.blur());
+  const c = P.context(); const cdp = await c.newCDPSession(P); await cdp.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 510, deviceScaleFactor: 2, mobile: false });
+  const pop = 'data:image/png;base64,' + Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png' })).data, 'base64').toString('base64'); await P.close();
+  await send({ type: 'saveSession', name: 'Trip planning' }); await send({ type: 'rule', site: 'mail.example', hours: 0 });
+  const st = await send({ type: 'state' }); await send({ type: 'close', ids: st.tabs.filter(t => t.old).map(t => t.id) });
+  await go('saved'); await shot('screenshot-3-saved'); await go('settings'); await shot('screenshot-4-settings');
+  await send({ type: 'undo' }); await wait(1200); await age(); await send({ type: 'settings', patch: { theme: 'dark' } }); await go('clean'); await shot('screenshot-5-dark');
+  const icon = 'data:image/png;base64,' + fs.readFileSync(ext + '/icons/128.png').toString('base64'), G = await ctx.newPage();
+  const page = async (w, h, body, n) => { await G.setViewportSize({ width: w, height: h }); await G.setContent(`<style>*{box-sizing:border-box}body{margin:0;width:${w}px;height:${h}px;background:#1F6B52;color:#fff;font-family:system-ui,sans-serif;display:flex;align-items:center}h1{margin:0;line-height:1.08;letter-spacing:-.02em}p{margin:0;color:#D5E8DF}</style>${body}`); await wait(200); await G.screenshot({ path: `${out}/${n}.png` }); };
+  await page(1280, 800, `<div style="padding-left:96px;width:700px"><h1 style="font-size:62px">Clean up without leaving the page</h1><p style="font-size:25px;line-height:1.4;margin-top:24px">Remove duplicates, group, sort, snooze or search your tabs from the toolbar.</p></div><img src="${pop}" style="width:430px;margin-left:50px;border-radius:14px;box-shadow:0 20px 50px #0005">`, 'screenshot-2-popup');
+  await page(440, 280, `<div style="padding:32px"><img src="${icon}" width="64" style="border-radius:15px;outline:2px solid #ffffff55"><h1 style="font-size:42px;margin:14px 0 8px">Tab Broom</h1><p style="font-size:20px;line-height:1.3">Closes the tabs you forgot. Saves them too.</p></div>`, 'promo-440x280');
+  await ctx.close(); srv.close(); fs.rmSync(tmp, { recursive: true, force: true });
+})().catch(e => { console.error('FAIL', e); process.exit(1); });

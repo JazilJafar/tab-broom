@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Tab Broom</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+body{width:360px;padding:14px;min-height:430px}
+header{display:flex;align-items:baseline;gap:8px}
+header b{font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+header button{margin-left:auto}
+#sub{margin:4px 0 12px}
+#clean{width:100%;padding:11px;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}
+.grid .btn{text-align:left}
+#q{width:100%;margin-bottom:10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.box p{margin-bottom:8px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}.acts>*{padding:5px 9px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.hit{display:flex;gap:9px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:7px 6px;border-radius:7px}
+.hit:hover,.hit:focus-visible{background:var(--pine2)}
+.hit .cut{flex:1}
+#hits{max-height:330px;overflow:auto}
+</style>
+<header><b id="n">0</b><span id="nl">tabs open</span><button class="link" id="dash">Dashboard</button></header>
+<p id="sub" class="soft">&nbsp;</p>
+<input type="search" id="q" placeholder="Find an open or saved tab" aria-label="Find an open or saved tab">
+<div id="hits" hidden></div>
+<main id="main">
+  <button class="btn main" id="clean">Review old tabs</button>
+  <div class="grid">
+    <button class="btn" id="dupes">Remove duplicates</button>
+    <button class="btn" id="sleep" title="Unused for an hour or more. They stay in the tab bar and reload when you click them.">Sleep idle tabs</button>
+    <button class="btn" id="gsite">Group by site</button>
+    <button class="btn" id="gtopic">Group by topic</button>
+    <button class="btn" id="sort">Sort by site</button>
+    <button class="btn" id="sess">Save this window</button>
+  </div>
+  <div class="box" id="cur"></div>
+  <div class="foot"><span class="soft" id="auto"></span><button class="link" id="undo">Undo last clean</button></div>
+</main>
+<div id="toast" role="status"></div>
+<script type="module" src="popup.js"></script></html>
