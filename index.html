@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab Broom</title>
+<meta name="description" content="A free Brave and Chrome extension that closes the tabs you forgot about and keeps a list of them.">
+<meta name="theme-color" content="#1F6B52">
+<link rel="icon" href="extension/icons/48.png">
+<style>
+@font-face{font-family:Schibsted;src:url(site/schibsted-grotesk.woff2) format("woff2");font-weight:400 900;font-display:swap}
+*{box-sizing:border-box;margin:0}
+body{height:100vh;height:100svh;min-height:340px;overflow-x:hidden;overflow-x:clip;display:grid;grid-template-rows:auto 1fr auto;background:#1F6B52;color:#fff;font:400 clamp(16px,2.3vh,20px)/1.5 Schibsted,system-ui,sans-serif}
+#strip{display:flex;gap:2px;height:46px;padding:8px 10px 0;background:#123F31;position:relative;z-index:1}
+.tab{flex:1 1 0;min-width:0;max-width:190px;height:38px;border-radius:7px 7px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden}
+.tab i{flex:0 1 13px;height:13px;border-radius:3px}
+.tab span{display:none;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab.on{background:#1F6B52}
+.clean .tab{justify-content:flex-start;padding:0 11px}
+.clean .tab i{flex-shrink:0}
+.clean .tab span{display:block}
+#broom{position:absolute;left:0;top:-6px;width:84px;opacity:0;pointer-events:none}
+main{align-self:center;padding:0 clamp(22px,7vw,110px)}
+h1{font-size:clamp(38px,min(9vw,14.5vh),124px);line-height:.98;font-weight:800;letter-spacing:-.035em}
+h1 span{display:block}
+#n{display:inline;font-variant-numeric:tabular-nums}
+main p{max-width:34em;margin:clamp(12px,3vh,30px) 0;color:#DCEBE4}
+.go{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+button{font:inherit;font-weight:700;color:#1D2A26;background:#E9B949;border:0;border-radius:10px;padding:12px 20px;min-width:174px;cursor:pointer}
+button:hover{background:#F4CB67}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+.go a{font-weight:700;padding:10px 0}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+footer{display:flex;flex-wrap:wrap;gap:4px 22px;padding:14px clamp(22px,7vw,110px) 20px;font-size:15px;color:#DCEBE4}
+footer span:first-child{margin-right:auto}
+@media(max-width:700px){
+  #strip{display:grid;grid-template-columns:repeat(14,1fr);height:auto;padding:6px 6px 0;gap:2px}
+  .tab{height:25px;border-radius:5px}
+  .clean #strip,#strip.clean{grid-template-columns:repeat(3,1fr)}
+  .clean .tab{height:34px;padding:0 8px}
+}
+@media(max-height:480px){#strip{height:32px;padding-top:4px}.tab{height:28px}main p{margin:8px 0}button{padding:8px 16px}footer{padding-block:6px 8px;font-size:13px}}
+@media(max-width:700px) and (max-height:700px){.tab{height:16px}.tab i{flex-basis:9px;height:9px}h1{font-size:min(10vw,38px)}main p{margin:10px 0 14px}.go{gap:4px 20px}footer{padding-block:6px 10px;font-size:14px}body{font-size:15px}}
+</style>
+</head>
+<body>
+<div id="strip" aria-hidden="true"></div>
+<main>
+  <h1><span><b id="n">83</b> tabs open.</span><span id="line" aria-live="polite">I need maybe six.</span></h1>
+  <p>I kept opening tabs and never had time to clean them up, so I made Tab Broom. It closes the ones you haven’t touched in days and puts them in a list. If you want one back, it’s there.</p>
+  <div class="go"><button id="sweep" type="button">Sweep them</button><a href="https://github.com/JazilJafar/tab-broom#install">Get it from GitHub</a></div>
+</main>
+<footer><span>Free, for Brave and Chrome. No account.</span><a href="store/privacy-policy.html">Privacy</a><span>Made by <a href="https://github.com/JazilJafar">Jazil Jafar</a></span></footer>
+<script>
+{
+  const strip = document.getElementById('strip'), n = document.getElementById('n'), line = document.getElementById('line'), btn = document.getElementById('sweep');
+  const colors = ['#E9B949', '#F2F5F1', '#E07A5F', '#8FD3B6', '#7FB2E5', '#F0A6A0', '#C9B6E4', '#5FA98C'];
+  const kept = { 0: 'Inbox', 9: 'Client project', 27: 'Bank', 41: 'Playlist', 60: 'That recipe', 74: 'Calendar' };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const tabs = Array.from({ length: 83 }, (_, i) => {
+    const t = document.createElement('div'), dot = document.createElement('i'), name = document.createElement('span');
+    t.className = 'tab' + (i === 9 ? ' on' : ''); dot.style.background = colors[(i * 5 + (i >> 2)) % 8]; name.textContent = kept[i] || '';
+    t.append(dot, name); strip.append(t); return t;
+  });
+  strip.insertAdjacentHTML('beforeend', '<svg id="broom" viewBox="0 0 84 84"><path d="M66 6 45 41" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="m33 35 21 13-5 8-21-13z" fill="#fff"/><path d="m26 46 22 13.500L38 80 8 62z" fill="#E9B949"/></svg>');
+  const broom = document.getElementById('broom'), old = tabs.filter((_, i) => !kept[i]);
+  let swept = false;
+
+  const settle = () => {
+    old.forEach(t => { t.hidden = swept; t.style.display = swept ? 'none' : ''; });
+    strip.classList.toggle('clean', swept);
+    n.textContent = swept ? 6 : 83;
+    line.textContent = swept ? 'The rest are saved.' : 'I need maybe six.';
+    btn.textContent = swept ? 'Bring them back' : 'Sweep them';
+    btn.disabled = false;
+  };
+  btn.onclick = async () => {
+    swept = !swept;
+    if (calm.matches || !swept) return settle();
+    btn.disabled = true;
+    const w = strip.clientWidth, time = 1100;
+    broom.animate([{ transform: 'translateX(-90px) rotate(-8deg)', opacity: 1 }, { transform: `translateX(${w * .5}px) rotate(10deg)`, opacity: 1 }, { transform: `translateX(${w + 20}px) rotate(-8deg)`, opacity: 1 }], { duration: time });
+    let left = 83;
+    await Promise.all(old.map(t => {
+      const x = t.offsetLeft / w, a = t.animate(
+        [{ transform: 'none', opacity: 1 }, { transform: `translate(${60 + Math.random() * 120}px, ${120 + Math.random() * 200}px) rotate(${Math.random() * 260 - 60}deg)`, opacity: 0 }],
+        { duration: 650, delay: x * time * .92, easing: 'cubic-bezier(.3,.1,.7,1)', fill: 'forwards' });
+      setTimeout(() => { n.textContent = --left; }, x * time * .92);
+      return a.finished.then(() => { t.style.display = 'none'; a.cancel(); });
+    }));
+    settle();
+  };
+}
+</script>
+</body>
+</html>
