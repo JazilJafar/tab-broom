@@ -59,14 +59,14 @@ Tab Broom manages open browser tabs: it finds unused and duplicate tabs, closes 
 
 **Data usage:** Tick **Web history** (page addresses, titles and last-used times are saved on the device). If you're unsure about another box, read its description in the form; the form check reads whether text was typed but keeps nothing. Then tick the three certifications. They are your statements, so read them first; the code sends no data anywhere.
 
-**Privacy policy URL:** https://claude.ai/artifact/LMSu9oCUJsf99TVSVwBafC (share it publicly first)
+**Privacy policy URL:** https://jaziljafar.github.io/tab-broom/store/privacy-policy.html
 
 ## Test instructions tab
 No login needed. After install the dashboard opens. Go to Open tabs, choose "All tabs", tick a tab and click "Close and save". It appears under Saved. New tabs only count as old after the time set in Settings (6 hours at the shortest).
 
 ## Steps
 1. Sign in at https://chrome.google.com/webstore/devconsole and register as a developer (one-time fee). Google also asks for a contact email and may ask whether you are a trader.
-2. Open https://claude.ai/artifact/LMSu9oCUJsf99TVSVwBafC and share it so anyone with the link can view it.
+2. Check that https://jaziljafar.github.io/tab-broom/store/privacy-policy.html opens.
 3. Click **New item** and upload `tab-broom-store.zip`.
 4. Paste the text above, add the images, and submit for review.
 

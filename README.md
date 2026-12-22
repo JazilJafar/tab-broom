@@ -4,6 +4,8 @@
 
 A Brave and Chrome extension that closes the tabs you stopped using, and saves them so you can open them again.
 
+**Website:** https://jaziljafar.github.io/tab-broom/
+
 ![The dashboard listing old tabs, ready to close and save](store/screenshot-1-review.png)
 
 ## Features
@@ -50,7 +52,7 @@ Change them at `brave://extensions/shortcuts`.
 
 ## Privacy
 
-No account, server, ads or tracking. Tabs and settings stay in your browser, and private windows are ignored. Removing the extension deletes your saved list, so export a backup first. See the [privacy policy](store/privacy-policy.html).
+No account, server, ads or tracking. Tabs and settings stay in your browser, and private windows are ignored. Removing the extension deletes your saved list, so export a backup first. See the [privacy policy](https://jaziljafar.github.io/tab-broom/store/privacy-policy.html).
 
 ## Good to know
 
